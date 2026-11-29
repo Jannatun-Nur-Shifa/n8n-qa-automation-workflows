@@ -1,0 +1,206 @@
+{
+  "name": "Playwright Failure Webhook Logger",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "qa-test-failure",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        -240
+      ],
+      "id": "c559f905-f981-4290-81c3-581d3f98fca8",
+      "name": "Webhook",
+      "webhookId": "edb2b3f4-87d6-4ba0-9e3b-61c7b43a6523"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "8962b000-0877-4e89-9245-1643d4393008",
+              "leftValue": "={{ $json.body.status }}",
+              "rightValue": "failed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        -240
+      ],
+      "id": "fd276f32-7f85-4ea9-904d-6a745c6d8712",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1siR3DgYC8f5sRZnFTrArw9xfd6cDYaINzWM4dsPRZSc",
+          "mode": "list",
+          "cachedResultName": "QA Automation Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1siR3DgYC8f5sRZnFTrArw9xfd6cDYaINzWM4dsPRZSc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "E2E Test Failures",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1siR3DgYC8f5sRZnFTrArw9xfd6cDYaINzWM4dsPRZSc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now.toISO() }}",
+            "Suite": "={{ $json.body.suite }}",
+            "Test_Name": "={{ $json.body.test_name }}",
+            "Environment": "={{ $json.body.environment }}",
+            "Browser": "={{ $json.body.browser }}",
+            "Duration_ms": "={{ $json.body.duration_ms }}",
+            "Error_Message": "={{ $json.body.error_message }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Suite",
+              "displayName": "Suite",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Test_Name",
+              "displayName": "Test_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Environment",
+              "displayName": "Environment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Browser",
+              "displayName": "Browser",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Duration_ms",
+              "displayName": "Duration_ms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Error_Message",
+              "displayName": "Error_Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        -336
+      ],
+      "id": "5ee47856-11b2-4901-9719-c588f7d7e2f1",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QM9V5GXFydDQIeeS",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d01dc966-e1ba-422c-bd2c-f8abfd9f198d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c6c6e84b7eebb41c8425b96a3cee62b9327e34c057e73c25e68ad83048c68d33"
+  },
+  "nodeGroups": [],
+  "id": "gLk7Vx06jNnMcatP",
+  "tags": []
+}
